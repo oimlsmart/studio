@@ -38,6 +38,13 @@ jobs:
           # no-secrets fallback.
           git config --global url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "git@github.com:"
           git config --global --add url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "ssh://git@github.com/"
+          # actions/checkout v6+ persists its extraheader in a separate
+          # credentials file reached through includeIf.gitdir — drop those
+          # entries so the checkout-seeded GITHUB_TOKEN header is really
+          # gone and the PAT header below is the only Authorization sent.
+          for key in $(git config --local --name-only --get-regexp '^includeIf\.gitdir:' || true); do
+            git config --local --unset-all "$key" || true
+          done
           git config --local --unset-all http.https://github.com/.extraheader || true
           git config --local --add http.https://github.com/.extraheader \
             "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CI_PAT" | base64)"
@@ -99,6 +106,13 @@ jobs:
           # no-secrets fallback.
           git config --global url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "git@github.com:"
           git config --global --add url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "ssh://git@github.com/"
+          # actions/checkout v6+ persists its extraheader in a separate
+          # credentials file reached through includeIf.gitdir — drop those
+          # entries so the checkout-seeded GITHUB_TOKEN header is really
+          # gone and the PAT header below is the only Authorization sent.
+          for key in $(git config --local --name-only --get-regexp '^includeIf\.gitdir:' || true); do
+            git config --local --unset-all "$key" || true
+          done
           git config --local --unset-all http.https://github.com/.extraheader || true
           git config --local --add http.https://github.com/.extraheader \
             "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CI_PAT" | base64)"
@@ -182,6 +196,13 @@ jobs:
           # no-secrets fallback.
           git config --global url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "git@github.com:"
           git config --global --add url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "ssh://git@github.com/"
+          # actions/checkout v6+ persists its extraheader in a separate
+          # credentials file reached through includeIf.gitdir — drop those
+          # entries so the checkout-seeded GITHUB_TOKEN header is really
+          # gone and the PAT header below is the only Authorization sent.
+          for key in $(git config --local --name-only --get-regexp '^includeIf\.gitdir:' || true); do
+            git config --local --unset-all "$key" || true
+          done
           git config --local --unset-all http.https://github.com/.extraheader || true
           git config --local --add http.https://github.com/.extraheader \
             "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CI_PAT" | base64)"
