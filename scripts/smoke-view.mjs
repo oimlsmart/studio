@@ -42,7 +42,7 @@ await page.waitForTimeout(3000)
 check('the federation header renders the site brand', (await page.locator('header.site-nav a.nav-brand', { hasText: 'SMART Studio' }).count()) === 1)
 check('the nav menu carries the Explore dropdown', (await page.locator('#nav-menu', { hasText: 'Explore' }).count()) === 1)
 check('the minisite strip carries the six sections', (await page.locator('nav[aria-label="Sections"] a').count()) === 6)
-check('the footer renders the hosts column', (await page.locator('footer h3', { hasText: 'The sites' }).count()) === 1)
+check('the footer renders the hosts column', (await page.locator('footer').getByText('The sites', { exact: true }).count()) === 1)
 
 // 1. The viewer mounts.
 const editorChildren = await page.locator('#editor-root > *').count()
