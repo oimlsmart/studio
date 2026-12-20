@@ -1,0 +1,60 @@
+name: Deploy to Cloudflare Pages
+
+# Cloudflare Pages deploy for the OIML SMART static estate. The existing
+# GitHub Pages deploy stays active until the DNS cutover is verified.
+# When CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not configured,
+# the publish step is skipped with a notice.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The content pin is a PRIVATE git tag (oimlsmart/model-library —
+      # the public npm package retired 2026-09-24): see ci.yml.
+      - name: Authorize github.com fetches for the private model-library pin
+        env:
+          CI_PAT: ${{ secrets.OIMLSMART_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "git@github.com:"
+          git config --global --add url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "ssh://git@github.com/"
+          git config --local --unset-all http.https://github.com/.extraheader || true
+          git config --local --add http.https://github.com/.extraheader \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CI_PAT" | base64)"
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Cloudflare credentials check
+        env:
+          CF_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        if: env.CF_CONFIGURED != 'true'
+        run: |
+          echo "::notice::Cloudflare Pages publish SKIPPED: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets are not configured."
+
+      - name: Publish to Cloudflare Pages
+        env:
+          CF_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        if: env.CF_CONFIGURED == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=studio
