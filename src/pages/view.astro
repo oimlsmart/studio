@@ -19,7 +19,8 @@ import Site from '../layouts/Site.astro'
     // The viewer is the editor's readOnly mount: the store refuses every
     // mutation and the editing chrome hides; the tree, canvas, code,
     // mapping lenses, diff and validation stay.
-    mount(document.getElementById('editor-root'), {
+    const root = document.getElementById('editor-root')
+    mount(root, {
       initialText,
       readOnly: true,
       brand: {
@@ -28,5 +29,9 @@ import Site from '../layouts/Site.astro'
         logoUrl: '/img/components/smart-studio-light.svg',
       },
     })
+    // @primmel/editor 0.4.1's scrollable model tree has no keyboard tab
+    // stop; add one until the next editor release carries the upstream fix.
+    const tree = root?.querySelector('.model-tree')
+    if (tree && !tree.hasAttribute('tabindex')) tree.setAttribute('tabindex', '0')
   </script>
 </Site>
