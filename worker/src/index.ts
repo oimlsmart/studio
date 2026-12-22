@@ -382,6 +382,25 @@ export async function handleFetch(request: Request, env: Env): Promise<Response>
   const url = new URL(request.url);
   const path = normalizePath(url.pathname);
 
+  if (path === "/" || path === "/index.json") {
+    return json({
+      schema: API_SCHEMA,
+      service: SERVICE_NAME,
+      version: SERVICE_VERSION,
+      description: "SMART Studio backend: models, validation, diff, drafts, review/publish and MCP tools",
+      docs: "https://www.oimlsmart.org/studio/",
+      openapi: "/openapi.json",
+      mcp: "/mcp",
+      endpoints: {
+        health: "/healthz",
+        models: "/v1/models",
+        validate: "/v1/validate",
+        diff: "/v1/diff",
+        drafts: "/v1/drafts",
+        audit: "/v1/audit",
+      },
+    }, 200, { "Cache-Control": "public, max-age=300" });
+  }
   if (path === "/healthz") {
     try {
       await env.DB.prepare("SELECT 1 AS ok").first();

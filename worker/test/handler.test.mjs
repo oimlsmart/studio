@@ -107,3 +107,12 @@ test("discovery and MCP tools", async () => {
   const call = await (await req(env, "/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "validate_model", arguments: { id: "oiml-r60" } } }) })).json();
   assert.equal(call.result.structuredContent.valid, true);
 });
+
+test("root index describes the service", async () => {
+  const { env } = makeEnv();
+  const res = await req(env, "/");
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.service, "oiml-studio-worker");
+  assert.equal(body.endpoints.models, "/v1/models");
+});
