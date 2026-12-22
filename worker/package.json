@@ -1,0 +1,10 @@
+{
+  "name": "oiml-studio-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SMART Studio backend: models, drafts, validation, diff, review/publish and MCP",
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.mjs"
+  }
+}

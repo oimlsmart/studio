@@ -1,0 +1,26 @@
+name = "oiml-studio-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-22"
+workers_dev = true
+
+routes = [
+  { pattern = "studio-api.oimlsmart.org", custom_domain = true },
+  { pattern = "oimlsmart.org/studio/api/*", zone_name = "oimlsmart.org" },
+  { pattern = "www.oimlsmart.org/studio/api/*", zone_name = "oimlsmart.org" },
+]
+
+[vars]
+OIDC_ISSUER = "https://id.oimlsmart.org"
+MODEL_LIBRARY_REPO = "oimlsmart/model-library"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "oiml-studio"
+database_id = "ec4aa334-7319-4a88-8f38-c4fb6194d4ec"
+
+[[r2_buckets]]
+binding = "ARTIFACTS"
+bucket_name = "oiml-studio-drafts"
+
+[observability]
+enabled = true
