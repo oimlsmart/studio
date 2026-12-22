@@ -25,9 +25,5 @@ import Site from '../layouts/Site.astro'
         logoUrl: '/img/components/smart-studio-light.svg',
       },
     })
-    // @primmel/editor 0.4.1's scrollable model tree has no keyboard tab
-    // stop; add one until the next editor release carries the upstream fix.
-    const tree = root?.querySelector('.model-tree')
-    if (tree && !tree.hasAttribute('tabindex')) tree.setAttribute('tabindex', '0')
   </script>
 </Site>
