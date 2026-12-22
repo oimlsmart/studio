@@ -1,0 +1,11 @@
+# OIML SMART Studio
+
+> SMART Studio — viewer and authoring surface for OIML SMART Recommendations.
+
+## Discovery
+
+- [Studio site](https://www.oimlsmart.org/studio/): static viewer and editor
+- [Studio API](https://studio-api.oimlsmart.org/healthz): models, validation, diff, drafts and publish workflow
+- [Studio OpenAPI](https://studio-api.oimlsmart.org/openapi.json): OpenAPI 3.1
+- [Studio MCP](https://studio-api.oimlsmart.org/mcp): model tools
+- [Model library source](https://github.com/oimlsmart/model-library): private content repository
