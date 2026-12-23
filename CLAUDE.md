@@ -12,19 +12,11 @@ editor (model canvas, inspectors, mapper, etc.); the minisite is the
 public face (About / Story / Docs / Demo / Viewer / Studio nav).
 
 The editor source lives in a sibling repo (`~/src/primmel/editor/`,
-GitHub: `primmel/editor`). This repo consumes `github:primmel/editor#main`
-until the next npm release carries the viewer mode (`readOnly` mount
-option); flip to the published `^0.4.0` then. The Primmel kernel rides
-the **vendored staging pin** `file:kernel/primmel-1.19.0-pr93-afe9bd5.tgz`
-(kernel/README.md): the pinned content's peer floor is
-`@primmel/primmel >=1.20.0` — unpublished — and the published 1.19.0
-silently parse-skips the R 60-2 preparation/stimulus programs
-(forward-compat), so the pre-release build is vendored byte-identical
-from the content package's own `vendor/` (the smart repo's PR #425
-pattern). The `.npmrc` carries `legacy-peer-deps=true` for the
-interlude (the tarball reports 1.19.0 against the >=1.20.0 floor — the
-tarball IS the pre-release 1.20.0 content). Both retire at the kernel's
-1.20.0 publish: the dependency returns to a published range.
+GitHub: `primmel/editor`). This repo consumes the published
+`@primmel/editor ^0.4.2` and the published kernel `@primmel/primmel
+^1.21.89`; the content package's peer floor (`>=1.20.0`) is satisfied
+by the published kernel, so the earlier vendored staging tarball
+(kernel/README.md) and the `.npmrc` peer workaround are retired.
 
 ## Commands
 
@@ -41,7 +33,7 @@ Astro 7, static output, `base: '/studio'`. Node 24 in CI.
 ### The shell pin
 
 `@oimlsmart/site-shell` is pinned to the exact published version
-(`"0.2.0"`) — the version pin IS the contract. The package ships
+(`"0.2.6"`) — the version pin IS the contract. The package ships
 machinery only (chrome components, tokens, the config contract): every
 piece of site content — nav model, brand, services, footer — is this
 repo's own, living in `src/data/` and injected through
@@ -65,8 +57,8 @@ the git ref `github:oimlsmart/model-library#<v… tag or full sha>`
 npm on 2026-09-24 when the public package retired; the installed
 package keeps its old name; a sha pin rides content ahead of the latest
 tag until the owner's next release, the smart repo's PR #425 pattern) —
-using this repo's own kernel (the vendored staging pin,
-kernel/README.md), then prepends the package's `package.primmel` (the merge's
+using this repo's kernel (`@primmel/primmel ^1.21.89`), then prepends the
+package's `package.primmel` (the merge's
 `dump()` carries no `package { }` block, and the editor's manifest panel
 needs the identity). Composition failure is fatal — the old
 load-without-deps fallback once silently shipped a partial model. A

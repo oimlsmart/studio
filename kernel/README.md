@@ -1,4 +1,9 @@
-# kernel — the vendored kernel staging pin
+# kernel — the retired vendored kernel staging pin
+
+**Retired 2026-12-23.** The kernel is published (`@primmel/primmel
+^1.21.89`), which satisfies the content package's peer floor; this
+directory is no longer referenced by `package.json` and is kept only as
+provenance.
 
 `primmel-1.19.0-pr93-afe9bd5.tgz` is the npm-pack build of
 primmel/primmel-ts PR #93 head `afe9bd5` (the v1 release line +

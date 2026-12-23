@@ -315,7 +315,10 @@ function runFallbackValidation(
       continue;
     }
 
-    if (ch === '/' && next === '/') {
+    const prev = i > 0 ? source[i - 1] : '';
+    const isCommentStart = prev === '' || /\s/.test(prev);
+
+    if (isCommentStart && ch === '/' && next === '/') {
       flushToken();
       inLineComment = true;
       i += 1;
@@ -323,7 +326,7 @@ function runFallbackValidation(
       continue;
     }
 
-    if (ch === '/' && next === '*') {
+    if (isCommentStart && ch === '/' && next === '*') {
       flushToken();
       inBlockComment = true;
       i += 1;
