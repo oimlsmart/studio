@@ -24,10 +24,11 @@ interface Props {
 const { title, description } = Astro.props
 ---
 
-<Base title={title} description={description} brand={BRAND} nav={NAV_MODEL} footer={FOOTER}>
+<Base title={title} description={description} brand={BRAND} nav={NAV_MODEL} footer={FOOTER} externalFonts={false}>
   <!-- Search engines stay out (owner directive): every page marks
        itself noindex, nofollow; robots.txt keeps the crawl OPEN so the
        de-index of already-indexed pages propagates. -->
+  <link rel="stylesheet" href={`${SITE.base}/fonts/fonts.css`} slot="head" />
   <meta slot="head" name="robots" content="noindex, nofollow" />
   <MinisiteNav sections={MINISITE_SECTIONS} base={SITE.base} />
   <slot />
