@@ -1,4 +1,7 @@
+# RFC 9116 security.txt for OIML SMART Studio
+Contact: mailto:security@oimlsmart.org
 Contact: https://www.oimlsmart.org/about/contact/
-Expires: 2027-12-31T23:59:59.000Z
-Canonical: https://www.oimlsmart.org/studio/.well-known/security.txt
+Expires: 2027-12-31T23:59:59Z
 Preferred-Languages: en, fr
+Canonical: https://www.oimlsmart.org/studio/.well-known/security.txt
+Policy: https://github.com/oimlsmart/studio/security/policy

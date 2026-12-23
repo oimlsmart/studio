@@ -6,16 +6,9 @@ import Site from '../layouts/Site.astro'
   <div id="editor-root"></div>
   <script type="module">
     import { mount } from '@primmel/editor'
+    import { loadInitialModelText } from '../lib/studio-backend'
     const params = new URLSearchParams(location.search)
-    const model = params.get('model') || '/studio/models/oiml-r60.prl'
-    let initialText
-    try {
-      const res = await fetch(model)
-      if (res.ok) initialText = await res.text()
-      else console.warn('Model fetch returned', res.status, model)
-    } catch (e) {
-      console.error('Failed to load model', model, e)
-    }
+    const initialText = await loadInitialModelText(params, '/studio/models/oiml-r60.prl')
     const root = document.getElementById('editor-root')
     mount(root, {
       initialText,

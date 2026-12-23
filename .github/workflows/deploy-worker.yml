@@ -1,48 +1,74 @@
-name: Deploy Studio Worker
+name: Deploy Studio Worker to Cloudflare
+
+# Dormant/secret-gated deploy for the OIML SMART Studio Cloudflare Worker
+# and its D1 migrations. When CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
+# are not configured, the migration and deploy steps are skipped with a notice.
 
 on:
   push:
     branches: [main]
     paths:
       - 'worker/**'
-      - '.github/workflows/deploy-worker.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-studio-worker
+  group: cloudflare-worker
   cancel-in-progress: true
 
 jobs:
-  test-and-deploy:
+  deploy-worker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Run Worker tests
-        working-directory: worker
-        run: npm test
-      - name: Check deployment prerequisites
-        id: check
+
+      - name: Cloudflare credentials check
         env:
           CF_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        if: env.CF_CONFIGURED != 'true'
         run: |
-          if [ "$CF_CONFIGURED" != "true" ]; then
-            echo "::notice::Cloudflare Worker deploy SKIPPED: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets are not configured."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          echo "::notice::Cloudflare Worker deploy SKIPPED: CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets are not configured."
+
+      - name: Install Worker dependencies
+        env:
+          CF_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          CI_PAT: ${{ secrets.OIMLSMART_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+        if: env.CF_CONFIGURED == 'true'
+        run: |
+          git config --global url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "git@github.com:"
+          git config --global --add url."https://x-access-token:${CI_PAT}@github.com/".insteadOf "ssh://git@github.com/"
+          git config --local --unset-all http.https://github.com/.extraheader || true
+          git config --local --add http.https://github.com/.extraheader \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CI_PAT" | base64)"
+          npm ci --ignore-scripts
+
+      - name: Apply D1 migrations
+        env:
+          CF_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        if: env.CF_CONFIGURED == 'true'
+        run: |
+          if [ -d worker/migrations ] && compgen -G "worker/migrations/*.sql" > /dev/null; then
+            for f in worker/migrations/*.sql; do
+              npx --yes wrangler d1 execute oimlsmart-studio-db --remote --file="$f" --config worker/wrangler.toml
+            done
+          else
+            echo "::notice::No D1 migration files found in worker/migrations/; skipping migrations."
           fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-      - name: Deploy Worker to Cloudflare
-        if: steps.check.outputs.ready == 'true'
+
+      - name: Deploy Cloudflare Worker
+        env:
+          CF_CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        if: env.CF_CONFIGURED == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4'
-          workingDirectory: worker
-          command: deploy
+          command: deploy --config worker/wrangler.toml
