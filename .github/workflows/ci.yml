@@ -61,6 +61,9 @@ jobs:
       - name: Shell pin gate
         run: npm run check-shell-pin
 
+      - name: Worker and boundary acceptance tests
+        run: npm test
+
       - name: Verify the page, the bundle, and the canonical logo asset
         run: |
           set -euo pipefail

@@ -1,26 +1,26 @@
 name = "oiml-studio-worker"
 main = "src/index.ts"
-compatibility_date = "2026-12-22"
-workers_dev = true
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
 
 routes = [
-  { pattern = "studio-api.oimlsmart.org", custom_domain = true },
-  { pattern = "oimlsmart.org/studio/api/*", zone_name = "oimlsmart.org" },
   { pattern = "www.oimlsmart.org/studio/api/*", zone_name = "oimlsmart.org" },
+  { pattern = "www.oimlsmart.org/studio/mcp", zone_name = "oimlsmart.org" },
 ]
-
-[vars]
-OIDC_ISSUER = "https://id.oimlsmart.org"
-MODEL_LIBRARY_REPO = "oimlsmart/model-library"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "oiml-studio"
-database_id = "ec4aa334-7319-4a88-8f38-c4fb6194d4ec"
+database_name = "oimlsmart-studio-db"
+database_id = "c21cbcf3-0a51-4ffd-a816-47a2034ab992"
 
 [[r2_buckets]]
-binding = "ARTIFACTS"
-bucket_name = "oiml-studio-drafts"
+binding = "MODELS_BUCKET"
+bucket_name = "oimlsmart-studio-models"
 
-[observability]
-enabled = true
+[vars]
+OIDC_ISSUER = "https://id.oimlsmart.org"
+OIDC_REDIRECT_URI = "https://www.oimlsmart.org/studio/api/auth/callback"
+WRITE_PATHS_ENABLED = "false"
+GITHUB_TARGET_REPO = "oimlsmart/model-library"
+GITHUB_BASE_BRANCH = "main"
+OIDC_CLIENT_ID = "oimlsmart-studio"

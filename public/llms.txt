@@ -1,11 +1,37 @@
 # OIML SMART Studio
 
-> SMART Studio — viewer and authoring surface for OIML SMART Recommendations.
+> Web viewer, authoring editor, and model validation service for OIML SMART Recommendations.
 
-## Discovery
+OIML SMART Studio (<https://www.oimlsmart.org/studio/>) provides a public read-only viewer for published OIML Recommendations and an authoring studio for modeling, validating, and diffing machine-readable Recommendations in Primmel (`.prl`).
 
-- [Studio site](https://www.oimlsmart.org/studio/): static viewer and editor
-- [Studio API](https://studio-api.oimlsmart.org/healthz): models, validation, diff, drafts and publish workflow
-- [Studio OpenAPI](https://studio-api.oimlsmart.org/openapi.json): OpenAPI 3.1
-- [Studio MCP](https://studio-api.oimlsmart.org/mcp): model tools
-- [Model library source](https://github.com/oimlsmart/model-library): private content repository
+## Public Static Surfaces
+
+- **Viewer (`/studio/view`)**: 100% static, public, read-only mount of the Primmel Studio viewer (`readOnly: true`). Requires no authentication, makes no backend API calls, and exposes the model tree, canvas, code, mapping lenses, diff, and validation. Supports `?model=<url>` to inspect a specific `.prl` bundle.
+- **Editor (`/studio/edit`)**: Authoring surface (`OIML SMART STUDIO`). Defaults to loading the static model bundle with zero backend requests. When explicitly configured with `?api=<base>` (or `window.__STUDIO_API_BASE__`), can load and save drafts via the Studio backend API.
+- **Published Model Bundle (`/studio/models/oiml-r60.prl`)**: Bundled Primmel representation of OIML R 60 (Metrological regulation for load cells).
+- **Documentation (`/studio/docs/`)**: Guides and reference documentation for OIML SMART Studio.
+
+## Backend API Endpoints
+
+When a Studio Worker backend is attached:
+
+- `GET /api/health` — Service health and capability status (including whether write paths are enabled).
+- `GET /api/models` — List published OIML SMART models and metadata.
+- `GET /api/models/:id/revisions/:rev` — Fetch a published `.prl` model revision from R2.
+- `POST /api/models/validate` — Validate a Primmel Recommendation model and return structured diagnostics.
+- `POST /api/models/diff` — Compute a structural/semantic diff between two model revisions.
+- `GET / POST /api/drafts` and `GET / PUT /api/drafts/:id` — Read, create, and update authoring drafts (authentication required; write paths gated by `WRITE_PATHS_ENABLED`).
+- `GET / POST /api/proposals` — Submit, review (`POST /api/proposals/:id/reviews`), and publish (`POST /api/proposals/:id/publish`) change proposals (authentication and separation-of-duties required).
+
+## MCP Endpoint
+
+- `POST /mcp` — Model Context Protocol endpoint exposing read-only and validation tools for AI agents:
+  - `list_models` — Enumerate available OIML SMART models.
+  - `validate_recommendation` — Run Primmel validation on a Recommendation payload.
+  - `diff_models` — Compare two Recommendation models.
+
+## Authentication & Guarantees
+
+- **OIDC Provider**: Authenticated authoring and proposal workflows use OpenID Connect via `id.oimlsmart.org` (`/api/auth/login`, `/api/auth/callback`, `/api/auth/me`, `/api/auth/logout`).
+- **Read-Only Public Viewer Guarantee**: `/studio/view` is permanently static and public. It never requires sign-in, never invokes `/api/auth/*`, and cannot mutate published models.
+- **Security**: See `/studio/.well-known/security.txt` for vulnerability disclosure contact and policy.

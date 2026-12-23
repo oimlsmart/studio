@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:nav": "node scripts/check-nav.mjs",
-    "check-shell-pin": "node scripts/check-shell-pin.mjs"
+    "check-shell-pin": "node scripts/check-shell-pin.mjs",
+    "test": "node --test worker/test/*.ts scripts/test-discovery-and-boundary.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.2",
