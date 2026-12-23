@@ -33,7 +33,11 @@ page.on('pageerror', e => pageErrors.push(`${e.message}`))
 page.on('requestfailed', r => failedRequests.push(`${r.url()} — ${r.failure()?.errorText ?? ''}`))
 
 console.log(`Loading ${VIEW}`)
-await page.goto(VIEW, { waitUntil: 'networkidle', timeout: 30000 })
+// Load and wait for the viewer mount; the editor's best-effort GET
+// /api/package leaves an uncontested 404 request pending, so networkidle
+// is not a safe completion signal on the live host.
+await page.goto(VIEW, { waitUntil: 'load', timeout: 30000 })
+await page.waitForSelector('#editor-root > *', { timeout: 30000 })
 await page.waitForTimeout(3000)
 
 // 0. The site chrome renders — the site injects its own nav model,
