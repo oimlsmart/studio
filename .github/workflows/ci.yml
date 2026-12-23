@@ -214,5 +214,5 @@ jobs:
       - name: Regenerate the bundle and diff byte-identical against the committed one
         run: |
           set -euo pipefail
-          node scripts/bundle-model.mjs oiml-r60 "$RUNNER_TEMP/fresh-bundle.prl"
+          node scripts/bundle-model.mjs oiml-r60-lml "$RUNNER_TEMP/fresh-bundle.prl"
           diff -q "$RUNNER_TEMP/fresh-bundle.prl" public/models/oiml-r60.prl
