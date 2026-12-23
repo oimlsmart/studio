@@ -82,7 +82,7 @@ if ((await manifestBtn.count()) === 1) {
   await page.waitForTimeout(500)
   check('the manifest panel opens', (await page.locator('[data-testid="package-manifest-panel"]').count()) === 1)
   const manifestId = await page.locator('[data-testid="manifest-id"]').innerText().catch(() => '')
-  check('the manifest id is oiml-r60', manifestId.trim() === 'oiml-r60', `got "${manifestId.trim()}"`)
+  check('the manifest id is oiml-r60-lml', manifestId.trim() === 'oiml-r60-lml', `got "${manifestId.trim()}"`)
 }
 
 check('no page errors', pageErrors.length === 0, pageErrors.slice(0, 3).join('; '))

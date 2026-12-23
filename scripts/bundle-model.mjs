@@ -18,14 +18,10 @@
 //     package). PRIMMEL_PACKAGES_ROOT overrides it with a content-repo
 //     checkout for authoring previews.
 //
-// The target package is loaded STANDALONE: the rec packages are
-// self-contained under the layers.prl doctrine — the generated file
-// includes the consumed layer files verbatim and the kernel's include
-// preprocessor expands them before parsing, so a plain package load IS
-// the composed model. (A resolvePackage closure merge over the manifest
-// `uses` would double-count the layer content and collide with it —
-// uses-no-redefine.) The manifest `uses` stays in the bundle as
-// lineage, not as a merge instruction.
+// The target package is loaded WITH ITS `uses` CLOSURE: the current
+// library's packages reference their layers by package id, so the
+// kernel composes the dependency closure through resolvePackage before
+// dumping the single bundle.
 //
 // Honesty rules:
 //   - load failure is FATAL (the old "load without deps" fallback
@@ -47,8 +43,8 @@ import { createRequire } from 'node:module'
 import { loadPackage, dump } from '@primmel/primmel'
 
 const STUDIO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const TARGET = process.argv[2] || 'oiml-r60'
-const OUT = process.argv[3] || resolve(STUDIO_ROOT, 'public', 'models', `${TARGET}.prl`)
+const TARGET = process.argv[2] || 'oiml-r60-lml'
+const OUT = process.argv[3] || resolve(STUDIO_ROOT, 'public', 'models', 'oiml-r60.prl')
 
 // The packages root: the override first (a content-repo checkout for
 // authoring previews; missing = fatal), the pinned npm package second
@@ -103,7 +99,7 @@ if (!existsSync(manifestPath)) {
 
 let standard
 try {
-  standard = loadPackage(pkgDir)
+  standard = loadPackage(pkgDir, { resolvePackage: (id) => resolve(PKGS_ROOT, id) })
 } catch (e) {
   console.error(`FATAL: the package load failed for ${TARGET}: ${e.message}`)
   process.exit(1)

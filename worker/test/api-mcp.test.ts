@@ -178,7 +178,7 @@ describe('Models HTTP API (/api/models*)', () => {
     };
     assert.equal(report.valid, true);
     assert.equal(report.modelId, 'oiml-r60');
-    assert.equal(report.packageId, 'oiml-r60');
+    assert.equal(report.packageId, 'oiml-r60-lml');
     assert.equal(report.summary.errors, 0);
     assert.ok(report.validator === 'primmel' || report.validator === 'fallback');
   });

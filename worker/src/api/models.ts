@@ -84,7 +84,7 @@ const BUILTIN_CATALOG: ModelCatalogEntry[] = [
   {
     id: 'oiml-r60',
     kind: 'rec',
-    title: 'OIML R 60:2021 — R 60 package',
+    title: 'OIML R 60:2021 — the eight-terms package (the LutaML surface)',
     version: '2021',
     baseUrn: 'urn:oiml:pub:r:60:2021',
     source: 'builtin',
