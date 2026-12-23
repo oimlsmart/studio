@@ -36,15 +36,14 @@ bundle) and by the nightly `freshness-sentinel`: the pin compared
 against the model-library tag feed, the kernel floor, a regeneration
 drift check, and a live smoke — a lag opens a standing issue.
 
-`@primmel/editor` is consumed from `github:primmel/editor#main` until the next
-npm release carries the viewer mode; flip to the published `^0.4.0` then.
+`@primmel/editor` is pinned to the published `^0.4.2`.
 
 ## CI
 
 `ci.yml` builds, runs the nav completeness gate (`npm run check:nav` —
 every href in the nav model must resolve to a page in the built dist),
 and smokes `/studio/edit` and `/studio/view` (playwright, in
-`scripts/smoke-edit.mjs` / `scripts/smoke-view.mjs`). `deploy.yml`
-publishes `dist/` to GitHub Pages on merge to main.
+`scripts/smoke-edit.mjs` / `scripts/smoke-view.mjs`). `deploy-cloudflare.yml`
+publishes `dist/` to Cloudflare Pages on merge to main.
 
 Part of OIML SMART. Developed under the OIML SMART program by Ribose.
