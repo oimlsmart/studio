@@ -20,7 +20,7 @@ bucket_name = "oimlsmart-studio-models"
 [vars]
 OIDC_ISSUER = "https://id.oimlsmart.org"
 OIDC_REDIRECT_URI = "https://www.oimlsmart.org/studio/api/auth/callback"
-WRITE_PATHS_ENABLED = "false"
+WRITE_PATHS_ENABLED = "true"
 GITHUB_TARGET_REPO = "oimlsmart/model-library"
 GITHUB_BASE_BRANCH = "main"
 OIDC_CLIENT_ID = "oimlsmart-studio"
