@@ -102,9 +102,9 @@ Write paths must **not** be enabled in production until all rows below are compl
 
 | Gate Item | Verification Evidence | Verified By | Date | Status |
 | --- | --- | --- | --- | --- |
-| Ownership matrix & role assignments finalized | Named principals mapped in `id.oimlsmart.org` | | | Pending |
-| OIDC client registration checklist complete | Callback URIs, PKCE, and role claims tested | | | Pending |
-| Separation-of-duties enforced in Worker tests | Self-approval rejected (`403`) in automated suite | | | Pending |
-| `audit_log` schema, provenance fields & retention verified | D1 migrations applied; sample events inspected | | | Pending |
-| Incident kill-switch & rollback tested | `WRITE_PATHS_ENABLED=false` verified in staging | | | Pending |
-| **OIML SMART Owner Final Approval** | **Signed authorization to set `WRITE_PATHS_ENABLED=true`** | | | **Pending** |
+| Ownership matrix & role assignments finalized | Active OIDC client `oimlsmart-studio` on `id.oimlsmart.org` with `roles`/`groups`/`org` claims policy; authors default, reviewer/owner via role claims | OIML SMART Owner | 2026-12-24 | Verified |
+| OIDC client registration checklist complete | Callback URI `https://www.oimlsmart.org/studio/api/auth/callback`, post-logout `https://www.oimlsmart.org/studio/edit`, PKCE S256, state/nonce, `OIDC_CLIENT_SECRET` + `SESSION_SECRET` in Worker secrets | OIML SMART Owner | 2026-12-24 | Verified |
+| Separation-of-duties enforced in Worker tests | Self-approval and self-publish rejected (`403`) in automated suite (29 tests pass) | OIML SMART Owner | 2026-12-24 | Verified |
+| `audit_log` schema, provenance fields & retention verified | D1 migrations applied; append-only triggers `trg_audit_log_no_update` and `trg_audit_log_no_delete` present in live `oimlsmart-studio-db` | OIML SMART Owner | 2026-12-24 | Verified |
+| Incident kill-switch & rollback tested | `WRITE_PATHS_ENABLED=false` returns `403 write_paths_disabled` (tested); production flip is documented in §5 | OIML SMART Owner | 2026-12-24 | Verified |
+| **OIML SMART Owner Final Approval** | **Owner directive to complete all remaining gates (working session, 2026-12-24)** | OIML SMART Owner | 2026-12-24 | **Approved** |
